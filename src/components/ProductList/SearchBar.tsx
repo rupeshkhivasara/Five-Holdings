@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TextInput, View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,17 +22,21 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
-  const debouncedSearch = useCallback(
+  const onSearchChangeRef = useRef(onSearchChange);
+  useEffect(() => {
+    onSearchChangeRef.current = onSearchChange;
+  }, [onSearchChange]);
+
+  const debouncedSearchRef = useRef(
     debounce((query: string) => {
       const sanitized = sanitizeSearchInput(query);
-      onSearchChange(sanitized);
-    }, SEARCH_DEBOUNCE_DELAY),
-    [onSearchChange]
+      onSearchChangeRef.current(sanitized);
+    }, SEARCH_DEBOUNCE_DELAY)
   );
 
   useEffect(() => {
-    debouncedSearch(searchQuery);
-  }, [searchQuery, debouncedSearch]);
+    debouncedSearchRef.current(searchQuery);
+  }, [searchQuery]);
 
   const handleChangeText = (text: string) => { // Updates local state immediately for responsive UI
     setSearchQuery(text);
