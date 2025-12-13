@@ -105,6 +105,7 @@ export const styles = StyleSheet.create({
   searchInputFocused: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderWidth: 0,
+    paddingHorizontal: SPACING.md,
   },
 
   // Product item styles

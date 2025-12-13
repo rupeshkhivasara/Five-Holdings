@@ -7,7 +7,7 @@ export const PRODUCTS_QUERY_KEY = ['products'] as const;
 const PRODUCTS_PER_PAGE = 10;
 
 const QUERY_CONFIG = {
-  maxPages: 50,   // Number of pages to keep in cache
+  maxPages: 10,   // Number of pages to keep in cache
   staleTime: 5 * 60 * 1000,
   gcTime: 10 * 60 * 1000,
   retry: 3,
