@@ -14,7 +14,7 @@ const QUERY_CONFIG = {
   retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 30000),
 };
 
-export function useProducts(): UseInfiniteQueryResult<ProductsPage, Error> {
+export function useProducts(enabled: boolean = true): UseInfiniteQueryResult<ProductsPage, Error> {
   return useInfiniteQuery({
     queryKey: PRODUCTS_QUERY_KEY,
     
@@ -43,6 +43,7 @@ export function useProducts(): UseInfiniteQueryResult<ProductsPage, Error> {
       return undefined;
     },
 
+    enabled, // Allow disabling the query to only read from cache
     ...QUERY_CONFIG,
   });
 }

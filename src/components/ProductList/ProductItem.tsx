@@ -1,8 +1,17 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { BlurView } from '@react-native-community/blur';
 import { Product } from '../../types/product';
 import { styles, COLORS, SPACING } from './styles';
+
+type RootStackParamList = {
+  Home: undefined;
+  Description: { productId: number };
+};
+
+type NavigationProp = StackNavigationProp<RootStackParamList, 'Description'>;
 
 interface ProductItemProps {
   product: Product;
@@ -28,10 +37,14 @@ function renderStars(rating: number): string {
 
 export const ProductItem: React.FC<ProductItemProps> = React.memo(
   ({ product }) => {
-    const hasDiscount = product.discountPercentage > 0;
+    const navigation = useNavigation<NavigationProp>();
+
+    const handlePress = () => {
+      navigation.navigate('Description', { productId: product.id });
+    };
 
     return (
-      <View style={styles.productCard}>
+      <Pressable onPress={handlePress} style={styles.productCard}>
         <BlurView
           style={StyleSheet.absoluteFill}
           blurType="light"
@@ -74,7 +87,7 @@ export const ProductItem: React.FC<ProductItemProps> = React.memo(
             </View>
           </View>
         </View>
-      </View>
+      </Pressable>
     );
   },
 

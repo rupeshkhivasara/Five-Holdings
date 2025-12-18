@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import {
+  LogBox,
+  StatusBar,
+  StyleSheet,
+  useColorScheme,
+  View,
+} from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ProductList } from './src/components/ProductList';
 import { SplashScreen } from './src/components/SplashScreen';
+import { createStackNavigator } from '@react-navigation/stack';
+import { NavigationContainer } from '@react-navigation/native';
+import { ProducDescription } from './src/components/ProductList/ProducDescription';
+const Stack = createStackNavigator();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,7 +25,7 @@ const queryClient = new QueryClient({
         }
         return failureCount < 3;
       },
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
       // Data is considered fresh for 5 minutes
       staleTime: 5 * 60 * 1000,
       // Keep unused data in cache for 10 minutes
@@ -29,6 +39,7 @@ const queryClient = new QueryClient({
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
   const [showSplash, setShowSplash] = useState(true);
+  LogBox.ignoreAllLogs();
 
   const handleSplashFinish = () => {
     setShowSplash(false);
@@ -42,13 +53,12 @@ function App(): React.JSX.Element {
           backgroundColor="transparent"
           translucent
         />
-        <View style={styles.container}>
-          {showSplash ? (
-            <SplashScreen onFinish={handleSplashFinish} minDuration={2000} />
-          ) : (
-            <ProductList />
-          )}
-        </View>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Home" component={ProductList} />
+            <Stack.Screen name="Description" component={ProducDescription} />
+          </Stack.Navigator>
+        </NavigationContainer>
       </SafeAreaProvider>
     </QueryClientProvider>
   );
